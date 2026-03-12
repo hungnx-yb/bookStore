@@ -1,0 +1,398 @@
+{% extends 'layout_base.html' %} 
+{% block title %}Sản Phẩm - BookStore{% endblock %} 
+
+{% block extra_css %}
+<style>
+  .product-card {
+    transition: all 0.3s ease;
+    border: none !important;
+    border-radius: 16px !important;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+  .product-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 24px rgba(255, 87, 34, 0.2);
+  }
+  .product-card .card-img-top {
+    height: 280px;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+  .product-card:hover .card-img-top {
+    transform: scale(1.05);
+  }
+  .product-card .card-title {
+    font-weight: 700;
+    color: #1f262b;
+    font-size: 18px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .search-section {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    padding: 24px;
+    margin-bottom: 32px;
+  }
+  .hero-section {
+    background: linear-gradient(135deg, #ff5722 0%, #ff8a65 100%);
+    border-radius: 20px;
+    padding: 48px 32px;
+    text-align: center;
+    color: white;
+    margin-bottom: 32px;
+    box-shadow: 0 8px 24px rgba(255, 87, 34, 0.3);
+  }
+  .hero-section h2 {
+    font-size: 38px;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+  .hero-section p {
+    font-size: 18px;
+    opacity: 0.95;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+  <!-- Sidebar -->
+  <div class="col-md-3 mb-4">
+    <div class="card customer-sidebar">
+      <div class="card-body">
+        <h5 class="card-title mb-4">
+          <i class="bi bi-person-circle text-primary"></i>
+          Menu Khách Hàng
+        </h5>
+        <nav class="nav flex-column customer-menu">
+          <a class="nav-link" href="/customer/dashboard/">
+            <i class="bi bi-speedometer2"></i> Dashboard
+          </a>
+          <a class="nav-link active" href="/customer/products/">
+            <i class="bi bi-book"></i> Sản Phẩm
+          </a>
+          <a class="nav-link" href="/customer/cart/">
+            <i class="bi bi-cart"></i> Giỏ Hàng
+          </a>
+          <a class="nav-link" href="/customer/orders/">
+            <i class="bi bi-receipt"></i> Đơn Hàng
+          </a>
+          <a class="nav-link" href="/customer/reviews/">
+            <i class="bi bi-star"></i> Đánh Giá
+          </a>
+          <a class="nav-link" href="/customer/recommendations/">
+            <i class="bi bi-lightbulb"></i> Gợi Ý AI
+          </a>
+          <a class="nav-link" href="/customer/profile/">
+            <i class="bi bi-person"></i> Tài Khoản
+          </a>
+        </nav>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="col-md-9">
+    <!-- Hero Section -->
+    <div class="hero-section">
+      <h2>📚 Khám Phá Thế Giới Sách</h2>
+      <p>Hàng ngàn đầu sách chất lượng đang chờ bạn</p>
+    </div>
+
+    <!-- Search & Filter -->
+    <div class="search-section">
+      <div class="row align-items-end">
+        <div class="col-md-6 mb-3">
+          <label class="form-label fw-bold">🔍 Tìm kiếm</label>
+          <input type="text" id="searchInput" class="form-control form-control-lg" placeholder="Nhập tên sách, tác giả, ISBN..." />
+        </div>
+        <div class="col-md-3 mb-3">
+          <label class="form-label fw-bold">📊 Sắp xếp</label>
+          <select id="sortBy" class="form-select form-select-lg">
+            <option value="name">Tên A-Z</option>
+            <option value="price_asc">Giá thấp → cao</option>
+            <option value="price_desc">Giá cao → thấp</option>
+          </select>
+        </div>
+        <div class="col-md-3 mb-3">
+          <button class="btn btn-primary btn-lg w-100" onclick="searchProducts()">
+            <i class="bi bi-search"></i> Tìm kiếm
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Products Grid -->
+    <div id="productsContainer" class="row g-4">
+      <div class="col-12 text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Đang tải...</span>
+        </div>
+        <p class="mt-3 text-muted">Đang tải sản phẩm...</p>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <nav id="paginationNav" class="d-none mt-3">
+      <ul class="pagination justify-content-center" id="paginationList"></ul>
+    </nav>
+  </div>
+</div>
+
+<!-- Product Detail Modal -->
+<div class="modal fade" id="productModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="productModalTitle">Chi Tiết Sản Phẩm</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body" id="productModalBody">
+        <!-- Product details will be loaded here -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Đóng
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          onclick="addToCartFromModal()"
+        >
+          <i class="bi bi-cart-plus"></i> Thêm Vào Giỏ
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block extra_js %}
+<script>
+  let allProducts = [];
+  let filteredProducts = [];
+  let selectedProduct = null;
+  const PAGE_SIZE = 9;
+  let currentPage = 1;
+
+  document.addEventListener('DOMContentLoaded', async function() {
+      await loadProducts();
+  });
+
+  async function loadProducts() {
+      try {
+          // Load from book-service
+          const booksRes = await axios.get('/api/books/');
+          allProducts = booksRes.data;
+          filteredProducts = allProducts;
+          renderPage(1);
+      } catch (error) {
+          console.error('Error loading products:', error);
+          showAlert('Không thể tải sản phẩm', 'danger');
+      }
+  }
+
+  function renderPage(page) {
+      currentPage = page;
+      const start = (page - 1) * PAGE_SIZE;
+      const end = start + PAGE_SIZE;
+      const pageItems = filteredProducts.slice(start, end);
+      displayProducts(pageItems);
+      renderPagination();
+  }
+
+  function renderPagination() {
+      const totalPages = Math.ceil(filteredProducts.length / PAGE_SIZE);
+      const nav = document.getElementById('paginationNav');
+      const list = document.getElementById('paginationList');
+
+      if (totalPages <= 1) {
+          nav.classList.add('d-none');
+          return;
+      }
+      nav.classList.remove('d-none');
+
+      let html = `
+        <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+          <a class="page-link" href="#" onclick="renderPage(${currentPage - 1}); return false;">‹</a>
+        </li>
+      `;
+      for (let i = 1; i <= totalPages; i++) {
+          html += `
+            <li class="page-item ${i === currentPage ? 'active' : ''}">
+              <a class="page-link" href="#" onclick="renderPage(${i}); return false;">${i}</a>
+            </li>
+          `;
+      }
+      html += `
+        <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+          <a class="page-link" href="#" onclick="renderPage(${currentPage + 1}); return false;">›</a>
+        </li>
+      `;
+      list.innerHTML = html;
+  }
+
+  function displayProducts(products) {
+      const container = document.getElementById('productsContainer');
+
+      if (products.length === 0) {
+          container.innerHTML = `
+            <div class="col-12 text-center py-5">
+              <div style="font-size: 80px; opacity: 0.3;">📚</div>
+              <h4 class="mt-3">Không tìm thấy sản phẩm</h4>
+              <p class="text-muted">Thử tìm kiếm với từ khóa khác</p>
+            </div>
+          `;
+          return;
+      }
+
+      let html = '';
+      products.forEach(product => {
+          const price = parseFloat(product.price || 0);
+          const stock = parseInt(product.stock || 0);
+          const imageUrl = product.image_url || 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400';
+
+          html += `
+              <div class="col-lg-4 col-md-6 mb-4">
+                  <div class="card product-card h-100">
+                      <div style="overflow: hidden; border-radius: 16px 16px 0 0;">
+                        <img src="${imageUrl}" class="card-img-top" alt="${product.title}">
+                      </div>
+                      <div class="card-body d-flex flex-column">
+                          <h5 class="card-title">${product.title}</h5>
+                          <p class="text-muted small mb-2">
+                              <i class="bi bi-person"></i> ${product.author || 'Không rõ'}
+                          </p>
+                          ${product.description ? `
+                            <p class="card-text small text-muted" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                              ${product.description}
+                            </p>
+                          ` : ''}
+                          <div class="mt-auto">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h4 class="text-danger mb-0 fw-bold">${price.toLocaleString('vi-VN')}₫</h4>
+                                ${stock > 0
+                                    ? `<span class="badge bg-success px-3 py-2"><i class="bi bi-check-circle"></i> Còn ${stock}</span>`
+                                    : `<span class="badge bg-danger px-3 py-2"><i class="bi bi-x-circle"></i> Hết hàng</span>`
+                                }
+                            </div>
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-primary" onclick="addToCart(${product.id})" ${stock <= 0 ? 'disabled' : ''}>
+                                    <i class="bi bi-cart-plus"></i> Thêm vào giỏ hàng
+                                </button>
+                                <button class="btn btn-outline-primary btn-sm" onclick="viewProductDetail(${product.id})">
+                                    <i class="bi bi-eye"></i> Xem chi tiết
+                                </button>
+                            </div>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+          `;
+      });
+
+      container.innerHTML = html;
+  }
+
+  function searchProducts() {
+      const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+      const sortBy = document.getElementById('sortBy').value;
+
+      let filtered = allProducts.filter(p =>
+          (p.title && p.title.toLowerCase().includes(searchTerm)) ||
+          (p.author && p.author.toLowerCase().includes(searchTerm)) ||
+          (p.isbn && p.isbn.toLowerCase().includes(searchTerm))
+      );
+
+      // Sort
+      if (sortBy === 'name') {
+          filtered.sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+      } else if (sortBy === 'price_asc') {
+          filtered.sort((a, b) => parseFloat(a.price || 0) - parseFloat(b.price || 0));
+      } else if (sortBy === 'price_desc') {
+          filtered.sort((a, b) => parseFloat(b.price || 0) - parseFloat(a.price || 0));
+      }
+
+      filteredProducts = filtered;
+      renderPage(1);
+  }
+
+  async function viewProductDetail(bookId) {
+      try {
+          const res = await axios.get(`/api/books/${bookId}/`);
+          selectedProduct = res.data;
+
+          document.getElementById('productModalTitle').textContent = selectedProduct.title;
+          document.getElementById('productModalBody').innerHTML = `
+              <div class="row">
+                ${selectedProduct.image_url ? `
+                <div class="col-md-4 mb-3">
+                  <img src="${selectedProduct.image_url}" alt="${selectedProduct.title}" class="img-fluid rounded" style="max-height: 300px; object-fit: cover; width: 100%;">
+                </div>
+                <div class="col-md-8">
+                ` : '<div class="col-md-12">'}
+                      <h5>${selectedProduct.title}</h5>
+                      <p><strong>Tác giả:</strong> ${selectedProduct.author || 'N/A'}</p>
+                      <p><strong>ISBN:</strong> ${selectedProduct.isbn || 'N/A'}</p>
+                      <p><strong>Mô tả:</strong> ${selectedProduct.description || 'Không có mô tả'}</p>
+                      <hr>
+                      <div class="d-flex justify-content-between">
+                          <h4 class="text-success">${parseFloat(selectedProduct.price || 0).toLocaleString('vi-VN')}đ</h4>
+                          <span class="badge bg-info">Còn ${selectedProduct.stock} sản phẩm</span>
+                      </div>
+                  </div>
+              </div>
+          `;
+
+          const modal = new bootstrap.Modal(document.getElementById('productModal'));
+          modal.show();
+      } catch (error) {
+          console.error('Error loading product detail:', error);
+          showAlert('Không thể tải chi tiết sản phẩm', 'danger');
+      }
+  }
+
+  async function addToCart(bookId) {
+      try {
+          const customerId = {{ request.session.customer_id|default:1 }};
+
+          // Get or create cart
+          let cartRes;
+          try {
+              cartRes = await axios.get(`/api/carts/${customerId}/`);
+          } catch (error) {
+              // Create cart if not exists
+              cartRes = await axios.post('/api/carts/', {
+                  customer_id: customerId
+              });
+          }
+
+          // Add item to cart
+          await axios.post('/api/cart-items/', {
+              cart_id: cartRes.data.id,
+              book_id: bookId,
+              quantity: 1
+          });
+
+          showAlert('Đã thêm vào giỏ hàng!', 'success');
+      } catch (error) {
+          console.error('Error adding to cart:', error);
+          showAlert('Không thể thêm vào giỏ hàng', 'danger');
+      }
+  }
+
+  function addToCartFromModal() {
+      if (selectedProduct) {
+          addToCart(selectedProduct.id);
+          bootstrap.Modal.getInstance(document.getElementById('productModal')).hide();
+      }
+  }
+</script>
+{% endblock %}

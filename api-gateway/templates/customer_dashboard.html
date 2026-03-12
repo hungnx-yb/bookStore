@@ -1,0 +1,400 @@
+{% extends 'layout_base.html' %} 
+{% block title %}Customer Dashboard - BookStore{% endblock %} 
+
+{% block extra_css %}
+<style>
+  .hero-banner {
+    background: linear-gradient(135deg, #ff5722 0%, #ff8a65 100%);
+    border-radius: 20px;
+    padding: 48px 32px;
+    color: white;
+    margin-bottom: 32px;
+    box-shadow: 0 8px 24px rgba(255, 87, 34, 0.3);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-banner::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 400px;
+    height: 400px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+  }
+  .hero-banner h1 {
+    font-size: 42px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    position: relative;
+    z-index: 1;
+  }
+  .hero-banner p {
+    font-size: 18px;
+    opacity: 0.95;
+    position: relative;
+    z-index: 1;
+  }
+  .stat-card {
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+    overflow: hidden;
+    position: relative;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #ff5722, #ff8a65);
+  }
+  .stat-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+  }
+  .stat-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+    display: inline-block;
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  .stat-number {
+    font-size: 48px;
+    font-weight: 700;
+    color: #ff5722;
+    margin: 12px 0;
+  }
+  .section-card {
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    overflow: hidden;
+  }
+  .section-card .card-header {
+    border: none;
+    padding: 20px 24px;
+    font-weight: 700;
+    font-size: 18px;
+  }
+  .recommendation-card {
+    border: none;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .recommendation-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 16px rgba(255, 87, 34, 0.2);
+  }
+  .recommendation-card img {
+    transition: transform 0.3s ease;
+  }
+  .recommendation-card:hover img {
+    transform: scale(1.05);
+  }
+  .table-responsive {
+    border-radius: 8px;
+  }
+  .table-light {
+    background: linear-gradient(135deg, #fff5f2 0%, #ffe5e0 100%);
+  }
+  .table tbody tr {
+    transition: background-color 0.2s ease;
+  }
+  .table tbody tr:hover {
+    background-color: #fff5f2;
+  }
+  .badge {
+    font-weight: 600;
+    font-size: 13px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+  <!-- Sidebar -->
+  <div class="col-md-3 mb-4">
+    <div class="card customer-sidebar">
+      <div class="card-body">
+        <h5 class="card-title mb-4">
+          <i class="bi bi-person-circle text-primary"></i>
+          Menu Khách Hàng
+        </h5>
+        <nav class="nav flex-column customer-menu">
+          <a class="nav-link active" href="/customer/dashboard/">
+            <i class="bi bi-speedometer2"></i> Dashboard
+          </a>
+          <a class="nav-link" href="/customer/products/">
+            <i class="bi bi-grid"></i> Xem Sản Phẩm
+          </a>
+          <a class="nav-link" href="/customer/cart/">
+            <i class="bi bi-cart"></i> Giỏ Hàng
+          </a>
+          <a class="nav-link" href="/customer/orders/">
+            <i class="bi bi-bag-check"></i> Đơn Hàng Của Tôi
+          </a>
+          <a class="nav-link" href="/customer/reviews/">
+            <i class="bi bi-star"></i> Đánh Giá
+          </a>
+          <a class="nav-link" href="/customer/recommendations/">
+            <i class="bi bi-robot"></i> Gợi Ý AI
+          </a>
+          <a class="nav-link" href="/customer/profile/">
+            <i class="bi bi-person"></i> Tài Khoản
+          </a>
+        </nav>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="col-md-9">
+    <!-- Hero Banner -->
+    <div class="hero-banner">
+      <h1>🎉 Chào mừng trở lại!</h1>
+      <p>Khám phá hàng ngàn đầu sách và ưu đãi đặc biệt dành cho bạn</p>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+      <div class="col-md-4 mb-3">
+        <div class="card stat-card text-center">
+          <div class="card-body py-4">
+            <div class="stat-icon">🛒</div>
+            <h3 class="stat-number" id="cartCount">0</h3>
+            <p class="text-muted mb-0">Sản phẩm trong giỏ</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 mb-3">
+        <div class="card stat-card text-center">
+          <div class="card-body py-4">
+            <div class="stat-icon">📦</div>
+            <h3 class="stat-number" id="orderCount">0</h3>
+            <p class="text-muted mb-0">Đơn hàng</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 mb-3">
+        <div class="card stat-card text-center">
+          <div class="card-body py-4">
+            <div class="stat-icon">⭐</div>
+            <h3 class="stat-number" id="reviewCount">0</h3>
+            <p class="text-muted mb-0">Đánh giá đã viết</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Orders -->
+    <div class="card section-card mb-4">
+      <div class="card-header bg-white">
+        <h5 class="mb-0">
+          <i class="bi bi-clock-history text-primary"></i> Đơn Hàng Gần Đây
+        </h5>
+      </div>
+      <div class="card-body">
+        <div id="recentOrders">
+          <div class="text-center py-4">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Đang tải...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recommended Products -->
+    <div class="card section-card">
+      <div class="card-header bg-white">
+        <h5 class="mb-0">
+          <i class="bi bi-stars text-warning"></i> Sản Phẩm Dành Cho Bạn
+        </h5>
+      </div>
+      <div class="card-body">
+        <div id="recommendations" class="row g-3">
+          <div class="col-12 text-center py-4">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Đang tải...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', async function() {
+      const customerId = {{ customer_id|default:1 }};
+
+      try {
+          // Load cart count
+          const cartRes = await axios.get(`/api/carts/${customerId}/`);
+          const cartCount = cartRes.data.length || 0;
+          document.getElementById('cartCount').textContent = cartCount;
+          animateNumber('cartCount', cartCount);
+      } catch (error) {
+          console.error('Error loading cart:', error);
+      }
+
+      try {
+          // Load orders
+          const ordersRes = await axios.get('/api/orders/');
+          const myOrders = ordersRes.data.filter(o => o.customer_id == customerId);
+          document.getElementById('orderCount').textContent = myOrders.length;
+          animateNumber('orderCount', myOrders.length);
+
+          // Display recent orders
+          const recentOrdersDiv = document.getElementById('recentOrders');
+          if (myOrders.length === 0) {
+              recentOrdersDiv.innerHTML = `
+                <div class="text-center py-5">
+                  <div style="font-size: 64px; opacity: 0.3;">📦</div>
+                  <p class="text-muted mt-3">Bạn chưa có đơn hàng nào</p>
+                  <a href="/customer/products/" class="btn btn-primary mt-2">
+                    <i class="bi bi-shop"></i> Mua sắm ngay
+                  </a>
+                </div>
+              `;
+          } else {
+              let ordersHTML = '<div class="table-responsive"><table class="table table-hover align-middle">';
+              ordersHTML += '<thead class="table-light"><tr><th>Mã ĐH</th><th>Ngày</th><th>Tổng tiền</th><th>Trạng thái</th></tr></thead><tbody>';
+
+              const statusConfig = {
+                  'pending': { badge: 'warning', icon: 'clock', text: 'Chờ xử lý' },
+                  'paid': { badge: 'info', icon: 'credit-card', text: 'Đã thanh toán' },
+                  'shipping': { badge: 'primary', icon: 'truck', text: 'Đang giao' },
+                  'delivered': { badge: 'success', icon: 'check-circle', text: 'Đã giao' },
+                  'cancelled': { badge: 'danger', icon: 'x-circle', text: 'Đã hủy' }
+              };
+
+              myOrders.slice(0, 5).forEach(order => {
+                  const status = statusConfig[order.status] || statusConfig['pending'];
+                  ordersHTML += `
+                      <tr>
+                          <td><strong>#${order.id}</strong></td>
+                          <td>${new Date(order.created_at || Date.now()).toLocaleDateString('vi-VN')}</td>
+                          <td><strong class="text-danger">${parseInt(order.total_amount || 0).toLocaleString('vi-VN')}₫</strong></td>
+                          <td>
+                            <span class="badge bg-${status.badge} px-3 py-2">
+                              <i class="bi bi-${status.icon}"></i> ${status.text}
+                            </span>
+                          </td>
+                      </tr>
+                  `;
+              });
+
+              ordersHTML += '</tbody></table></div>';
+              if (myOrders.length > 5) {
+                  ordersHTML += '<div class="text-center mt-3"><a href="/customer/orders/" class="btn btn-outline-primary">Xem tất cả đơn hàng <i class="bi bi-arrow-right"></i></a></div>';
+              }
+              recentOrdersDiv.innerHTML = ordersHTML;
+          }
+      } catch (error) {
+          console.error('Error loading orders:', error);
+          document.getElementById('recentOrders').innerHTML = '<p class="text-danger text-center py-4">Không thể tải đơn hàng</p>';
+      }
+
+      try {
+          // Load reviews count
+          const reviewsRes = await axios.get('/api/reviews/');
+          const myReviews = reviewsRes.data.filter(r => r.customer_id == customerId);
+          document.getElementById('reviewCount').textContent = myReviews.length;
+          animateNumber('reviewCount', myReviews.length);
+      } catch (error) {
+          console.error('Error loading reviews:', error);
+      }
+
+      try {
+          // Load recommendations
+          const recRes = await axios.get(`/api/recommendations/${customerId}/`);
+          const recsDiv = document.getElementById('recommendations');
+
+          if (recRes.data.fallback_books && recRes.data.fallback_books.length > 0) {
+              let recsHTML = '';
+              recRes.data.fallback_books.slice(0, 6).forEach(book => {
+                  const imageUrl = book.image_url || 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400';
+                  recsHTML += `
+                      <div class="col-lg-4 col-md-6">
+                          <div class="card recommendation-card h-100">
+                              <img src="${imageUrl}" class="card-img-top" alt="${book.title}" style="height: 200px; object-fit: cover;">
+                              <div class="card-body">
+                                  <h6 class="card-title fw-bold">${book.title}</h6>
+                                  <p class="text-muted small mb-2"><i class="bi bi-person"></i> ${book.author}</p>
+                                  <div class="d-flex justify-content-between align-items-center">
+                                    <h5 class="text-danger mb-0">${parseInt(book.price || 0).toLocaleString('vi-VN')}₫</h5>
+                                    <button class="btn btn-sm btn-primary" onclick="addToCart(${book.id})">
+                                        <i class="bi bi-cart-plus"></i>
+                                    </button>
+                                  </div>
+                              </div>
+                          </div>
+                      </div>
+                  `;
+              });
+              recsDiv.innerHTML = recsHTML;
+          } else {
+              recsDiv.innerHTML = `
+                <div class="col-12 text-center py-5">
+                  <div style="font-size: 64px; opacity: 0.3;">🤖</div>
+                  <p class="text-muted mt-3">Chưa có gợi ý cho bạn</p>
+                </div>
+              `;
+          }
+      } catch (error) {
+          console.error('Error loading recommendations:', error);
+          document.getElementById('recommendations').innerHTML = '<p class="text-center text-muted py-4">Không thể tải gợi ý</p>';
+      }
+  });
+
+  function animateNumber(elementId, target) {
+      const element = document.getElementById(elementId);
+      let current = 0;
+      const increment = target / 30;
+      const timer = setInterval(() => {
+          current += increment;
+          if (current >= target) {
+              element.textContent = target;
+              clearInterval(timer);
+          } else {
+              element.textContent = Math.floor(current);
+          }
+      }, 30);
+  }
+
+  async function addToCart(bookId) {
+      const customerId = {{ customer_id|default:1 }};
+      try {
+          const cartRes = await axios.get(`/api/carts/${customerId}/`);
+          showAlert('Đã thêm vào giỏ hàng!', 'success');
+          setTimeout(() => location.reload(), 1000);
+      } catch (error) {
+          showAlert('Lỗi thêm vào giỏ hàng', 'danger');
+      }
+  }
+
+  function showAlert(message, type) {
+      const alertDiv = document.createElement('div');
+      alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-3`;
+      alertDiv.style.zIndex = '9999';
+      alertDiv.innerHTML = `
+          ${message}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      `;
+      document.body.appendChild(alertDiv);
+      setTimeout(() => alertDiv.remove(), 3000);
+  }
+</script>
+{% endblock %}
